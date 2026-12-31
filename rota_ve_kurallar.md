@@ -1,65 +1,47 @@
-# Görev 1: Kampüs Rota Planlama ve Karar Kuralları
+# Görev 1: Rota Planlama, Algoritma Karşılaştırması ve Karar Kuralları
 
-## Kampüs Grafı Tanımı
-**Düğümler:**
-- `G`: Giriş
-- `D`: Danışma
-- `A`: Asansör
-- `K`: Kütüphane *(Hedef)*
-- `L`: Laboratuvar
-- `O`: Öğrenci İşleri
+## 1. Kampüs Grafı ve Senaryo Parametreleri
+- **Düğümler:** `G` (Giriş), `D` (Danışma), `A` (Asansör), `K` (Kütüphane), `L` (Laboratuvar), `O` (Öğrenci İşleri)
+- **Çift Yönlü Bağlantılar (Her biri 1 adım maliyetli):** `G–D`, `G–A`, `D–K`, `D–O`, `A–L`, `A–O`, `K–L`
+- **Aktif Grup Senaryosu (Çift son rakam):** Başlangıç `G`, Hedef `K`, Kapalı bağlantı `D–K`.
 
-**Çift Yönlü Bağlantılar (Her biri 1 adım):**
-- `G – D`
-- `G – A`
-- `D – K` *(Senaryo gereği kapalı)*
-- `D – O`
-- `A – L`
-- `A – O`
-- `K – L`
-
-**Senaryo:** Çift numara grubu → **Başlangıç:** `G` (Giriş), **Hedef:** `K` (Kütüphane), **Kapalı Bağlantı:** `D – K`.
-
----
-
-## 1. En Kısa Rotalar ve Adım Sayıları
-
-### Tüm Bağlantılar Açıkken
+## 2. En Kısa Rota Hesaplamaları
+### 2.1 Tüm Bağlantılar Açıkken
 - **Rota:** `G → D → K`
-- **Adım Sayısı:** **2 adım** (`G–D` + `D–K`)
+- **Adım Sayısı:** **2 adım** (`G–D` [1] + `D–K` [1])
 
-### `D – K` Bağlantısı Kapalıyken Alternatif En Kısa Rota
-- **Rota:** `G → A → L → K`
-- **Adım Sayısı:** **3 adım** (`G–A` + `A–L` + `L–K`)
+### 2.2 `D–K` Bağlantısı Kapalıyken Alternatif En Kısa Rota
+- **Güncel Açık Kenarlar:** `G–D`, `G–A`, `D–O`, `A–L`, `A–O`, `K–L` (`D–K` çıkarılmıştır.)
+- **Alternatif En Kısa Rota:** `G → A → L → K`
+- **Adım Sayısı:** **3 adım** (`G–A` [1] + `A–L` [1] + `L–K` [1])
+- **Diğer Geçerli Adaylar (Doğrulama):**
+  - `G → D → O → A → L → K`: 5 adım (elenir)
+  - `G → A → O → D → K`: `D–K` kapalı olduğu için geçersizdir.
 
-*(Alternatif kontrol: `G → D → O → A → L → K` rotası 5 adımdır, dolayısıyla `G → A → L → K` en kısa geçerli rotadır.)*
-
----
-
-## 2. BFS ve DFS Algoritmalarının Karşılaştırması
-
-| Ölçüt | BFS (Genişlik Öncelikli Arama) | DFS (Derinlik Öncelikli Arama) |
+## 3. BFS ve DFS Algoritmalarının Karşılaştırması
+| Kriter | BFS (Genişlik Öncelikli Arama) | DFS (Derinlik Öncelikli Arama) |
 | :--- | :--- | :--- |
-| **Çalışma Mantığı** | Başlangıçtan itibaren komşuları katman katman (adım adım) tarar. | Bir dal boyunca mümkün olan en derine iner, çıkmazda geri döner. |
-| **En Kısa Yol Garantisi** | Ağırlıksız (her kenarı 1 adım) graflarda **en kısa yolu garanti eder**. | En kısa yolu garanti **etmez**; uzun bir rotayı daha önce bulabilir. |
-| **Kapalı Bağlantı Davranışı** | `D–K` elendiğinde 2 adımlık yol olmadığını anlayıp 3 adımlık `G→A→L→K` yolunu ilk olarak bulur. | Seçtiği komşu sırasına göre `G→D→O→A→L→K` (5 adım) yoluna sapabilir. |
-| **Bellek Kullanımı** | Kuyruk (Queue) yapısı nedeniyle daha fazla bellek kullanabilir. | Yığın (Stack) yapısı nedeniyle genelde daha az bellek kullanır. |
+| Gezinme Stratejisi | Kuyruk (FIFO) ile katman katman ilerler. | Yığın (LIFO) veya özyineleme ile dal sonuna iner. |
+| En Kısa Yol Garantisi | Eşit maliyetli (1 adım) graflarda **garanti eder**. | **Garanti etmez**; komşu sırasına göre 5 adımlık yola girebilir. |
+| Kapalı Bağlantı Tepkisi | `D–K` elendikten sonra 3 adımlık `G→A→L→K` yolunu ilk bulur. | Çıkmaz veya uzun dallarda gereksiz adım tüketebilir. |
+| Bellek Karmaşıklığı | Geniş dallanmada daha yüksek (kuyruk boyutu). | Derin graflarda genellikle daha düşük. |
 
-**Bu Problem İçin Daha Uygun Algoritma:** **BFS (Breadth-First Search)**  
-**Gerekçe:** Kampüsteki tüm bağlantıların maliyeti eşit (1 adım) olduğu için ziyaretçiyi en az adımda hedefe ulaştırmak gerekir. BFS, düğümleri mesafe sırasına göre ziyaret ettiğinden `K` düğümüne ulaştığı ilk anda bulunan yolun en kısa yol olduğunu matematiksel olarak garanti eder.
+**Seçim Gerekçesi:** Kampüs bağlantıları ağırlıksız ve eşit maliyetli (1 adım) olduğundan, ziyaretçiyi en az adımda `K` noktasına ulaştırmayı matematiksel olarak garanti eden algoritma **BFS**'dir.
 
----
-
-## 3. IF–THEN Karar Kuralları
-
-### Kural 1 – Bağlantının Kapalı Olması
+## 4. IF–THEN Karar Kuralları
+### Kural 1: Bağlantının Kapalı Olması
 ```text
-IF (secilen_baglanti == KAPALI) THEN
-    mevcut_kenari_graftan_cikar(secilen_baglanti)
-    yeni_rota = BFS(baslangic, hedef, guncel_graf)
-    kullaniciya_bildir("Bu yol şu anda kapalıdır. Alternatif en kısa rota: " + yeni_rota)
+IF (hedef_rota_iceriyor(D-K) AND baglanti_durumu[D-K] == KAPALI) THEN
+    graf_kenarlarini_guncelle(kaldir="D-K")
+    alternatif_rota = BFS(baslangic="G", hedef="K", graf=guncel_graf)
+    yanitla("D-K bağlantısı kapalıdır. Alternatif en kısa rota: " + alternatif_rota + " (3 adım)")
 
-    IF (hedef == BILINMIYOR OR hedef == BOS) THEN
+    Senaryodaki Çalışması: Normalde G→D→K (2 adım) seçilecekken kural tetiklenir, D–K devre dışı bırakılır ve sistem G→A→L→K (3 adım) önerir.
+
+Kural 2: Kullanıcının Hedef Bilgisini Belirtmemesi
+Plaintext
+IF (hedef == NULL OR hedef == BELIRSIZ) THEN
     rota_hesaplamayi_durdur()
-    kullaniciya_secenekleri_sun(D, A, K, L, O)
-    aciklayici_soru_sor("Hangi birime gitmek istiyorsunuz veya hangi işlemi yapacaksınız?")
+    mevcut_noktalari_sun(["D: Danışma", "A: Asansör", "K: Kütüphane", "L: Laboratuvar", "O: Öğrenci İşleri"])
+    sor("Hangi noktaya gitmek istiyorsunuz ve asansör/engelsiz erişim tercihiniz var mı?")
+Senaryodaki Çalışması: Varsayımsal rota üretimi engellenir; ziyaretçiye mevcut birimler sunulup netleştirme sorusu sorulur.
