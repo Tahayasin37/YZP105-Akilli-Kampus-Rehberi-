@@ -1,4 +1,4 @@
-# YZP105-Akilli-Kampus-Rehberi-
+
 # YZP105 – Akıllı Kampüs Rehberi
 
 Bu depo, bir üniversite kampüsünde ziyaretçilere yol gösteren, yön tabelalarını tanıyan ve kullanıcı sorularını yanıtlayan bir yapay zekâ asistanının karar verme süreçlerini, model performans analizini, prompt mühendisliği deneylerini ve etik/güvenilirlik değerlendirmesini içermektedir.
