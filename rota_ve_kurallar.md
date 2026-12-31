@@ -58,3 +58,8 @@ IF (secilen_baglanti == KAPALI) THEN
     mevcut_kenari_graftan_cikar(secilen_baglanti)
     yeni_rota = BFS(baslangic, hedef, guncel_graf)
     kullaniciya_bildir("Bu yol şu anda kapalıdır. Alternatif en kısa rota: " + yeni_rota)
+
+    IF (hedef == BILINMIYOR OR hedef == BOS) THEN
+    rota_hesaplamayi_durdur()
+    kullaniciya_secenekleri_sun(D, A, K, L, O)
+    aciklayici_soru_sor("Hangi birime gitmek istiyorsunuz veya hangi işlemi yapacaksınız?")
